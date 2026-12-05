@@ -1,0 +1,28 @@
+R3 = 0
+if R1 == 0 goto 6
+R1--
+R5++
+goto 2
+if R5 == 0 goto 11
+R5--
+R3++
+R1++
+goto 6
+R4 = 0
+if R2 == 0 goto 16
+R2--
+R5++
+goto 12
+if R5 == 0 goto 21
+R5--
+R4++
+R2++
+goto 16
+if R3 == 0 goto 26
+if R4 == 0 goto 27
+R3--
+R4--
+goto 21
+if R4 == 0 goto 29
+R1++
+goto 1

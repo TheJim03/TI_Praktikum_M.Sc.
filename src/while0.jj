@@ -1,0 +1,58 @@
+PARSER_BEGIN(while0)
+
+public class while0 {
+    static void main(String[] args) {
+        try {
+            new while0(new java.io.FileReader(args[0])).program();
+            System.out.println("Syntax is okay");
+        } catch (Throwable e) {
+            System.out.println("Syntax check failed: " + e.getMessage());
+        }
+    }
+}
+
+PARSER_END(while0)
+
+SKIP :
+{
+        " "
+    |   "\t"
+    |   "\n"
+    |   "\r"
+}
+
+TOKEN :
+{
+        < ZERO : "0" >
+    |   < ONE : "1" >
+    |   < PLUS : "+" >
+    |   < SEMI : ";" >
+    |   < COMMA : "," >
+    |   < ASSIGN : "=" >
+    |   < UNEQUAL : "!=" >
+    |   < BEGIN : "begin" >
+    |   < END : "end" >
+    |   < DO : "do" >
+    |   < WHILE : "while" >
+    |   < OPEN : "(" >
+    |   < CLOSE : ")" >
+    |   < IN : "in" >
+    |   < OUT : "out" >
+    |   < VAR : "var" >
+    |   < IDENT : [ "A" - "Z", "a" - "z" ] ( [ "a" - "z" ] | [ "A" - "Z" ] | [ "0" - "9" ] )* >
+}
+
+
+void program()      : {} { io() vars() statement() <EOF>}
+
+void io()           : {} { <IDENT> <OPEN> <IN> var_decl() <SEMI> <OUT> <IDENT> <CLOSE> <SEMI> }
+
+void vars()         : {} { <VAR> <OPEN> var_decl() <CLOSE> <SEMI> }
+
+void var_decl()     : {} { <IDENT> (<COMMA> <IDENT>)* }
+
+void statement()    : {} { (assignment() | loop()) [<SEMI> statement()]}
+
+void assignment()   : {} { <IDENT> <ASSIGN> (<ZERO> | (<IDENT> <PLUS> <ONE>)) }
+
+void loop()         : {} { <WHILE> <IDENT> <UNEQUAL> <IDENT> <DO> <BEGIN> statement() <END> }
