@@ -1,4 +1,4 @@
-﻿javacc -OUTPUT_DIRECTORY=gen src\while0.jj
+﻿javacc -OUTPUT_DIRECTORY=gen src\parser.jj
 if ($LASTEXITCODE -ne 0) { Write-Host "FEHLER beim Generieren" -ForegroundColor Red; exit 1 }
 
 javac -encoding UTF-8 -d gen (Get-ChildItem gen\*.java)
