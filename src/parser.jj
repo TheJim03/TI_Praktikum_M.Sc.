@@ -1,14 +1,24 @@
+options { STATIC = false; }
+
 PARSER_BEGIN(while0)
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class while0 {
-    static void main(String[] args) {
-        try {
-            new while0(new java.io.FileReader(args[0])).program();
-            System.out.println("Syntax is okay");
-        } catch (Throwable e) {
-            System.out.println("Syntax check failed: " + e.getMessage());
+
+    private final SymbolTable symbols = new SymbolTable();
+
+        static void main(String[] args) {
+            try {
+                while0 parser = new while0(new java.io.FileReader(args[0]));
+                parser.program();
+                System.out.println("Syntax is okay");
+                System.out.println("Symboltabelle: " + parser.symbols);
+            } catch (Throwable e) {
+                System.out.println("Syntax check failed: " + e.getMessage());
+            }
         }
-    }
 }
 
 PARSER_END(while0)
@@ -43,13 +53,24 @@ TOKEN :
 }
 
 
-void program()      : {} { io() vars() statement() <EOF>}
+void program() throws CompilerException : {} { io() vars() statement() <EOF>}
 
-void io()           : {} { <IDENT> <OPEN> <IN> var_decl() <SEMI> <OUT> <IDENT> <CLOSE> <SEMI> }
+void io() throws CompilerException : {Token name; Token out; List<Token> inputs = new ArrayList<Token>(); } {
+     name=<IDENT> <OPEN> <IN> var_decl(inputs) <SEMI> <OUT> out=<IDENT> <CLOSE> <SEMI> {
+        for (Token input : inputs) symbols.declare(input);
+        symbols.declare(out);
+        }
+}
 
-void vars()         : {} { <VAR> <OPEN> var_decl() <CLOSE> <SEMI> }
+void vars() throws CompilerException : {List<Token> inputs = new ArrayList<Token>();} {
+    <VAR> <OPEN> var_decl(inputs) <CLOSE> <SEMI>
+    { for (Token input : inputs) symbols.declare(input); }
+}
 
-void var_decl()     : {} { <IDENT> (<COMMA> <IDENT>)* }
+void var_decl(List<Token> names) : {Token t;} {
+    t=<IDENT> { names.add(t); }
+    (<COMMA> t=<IDENT> { names.add(t); })*
+}
 
 void statement()    : {} { (assignment() | loop()) [<SEMI> statement()]}
 
