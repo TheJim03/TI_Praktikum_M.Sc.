@@ -8,13 +8,15 @@ import java.util.List;
 public class while0 {
 
     private final SymbolTable symbols = new SymbolTable();
+    private final TargetCodeGenerator gen = new TargetCodeGenerator(symbols);
 
         static void main(String[] args) {
             try {
                 while0 parser = new while0(new java.io.FileReader(args[0]));
-                parser.program();
+                UrmSnippet code = parser.program();
                 System.out.println("Syntax is okay");
                 System.out.println("Symboltabelle: " + parser.symbols);
+                System.out.println(code);
             } catch (Throwable e) {
                 System.out.println("Syntax check failed: " + e.getMessage());
             }
@@ -53,7 +55,10 @@ TOKEN :
 }
 
 
-void program() throws CompilerException : {} { io() vars() statement() <EOF>}
+UrmSnippet program() throws CompilerException : { UrmSnippet code; } {
+    io() vars() code=statement() <EOF>
+    { return code; }
+}
 
 void io() throws CompilerException : {Token name; Token out; List<Token> inputs = new ArrayList<Token>(); } {
      name=<IDENT> <OPEN> <IN> var_decl(inputs) <SEMI> <OUT> out=<IDENT> <CLOSE> <SEMI> {
@@ -72,8 +77,20 @@ void var_decl(List<Token> names) : {Token t;} {
     (<COMMA> t=<IDENT> { names.add(t); })*
 }
 
-void statement()    : {} { (assignment() | loop()) [<SEMI> statement()]}
+UrmSnippet statement() throws CompilerException : {UrmSnippet first; UrmSnippet rest = null; } {
+    (first=assignment() | first=loop()) [<SEMI> rest=statement()]
+    { return gen.sequence(first, rest); }
+}
 
-void assignment()   : {} { <IDENT> <ASSIGN> (<ZERO> | (<IDENT> <PLUS> <ONE>)) }
+UrmSnippet assignment() throws CompilerException : { Token v; Token w; } {
+    v = <IDENT> <ASSIGN>
+    (
+        <ZERO>                      { return gen.setZero(v); }
+    |   w = <IDENT> <PLUS> <ONE>    { return gen.increment(v, w); }
+    )
+}
 
-void loop()         : {} { <WHILE> <IDENT> <UNEQUAL> <IDENT> <DO> <BEGIN> statement() <END> }
+UrmSnippet loop() throws CompilerException : { Token v; Token w; UrmSnippet body; } {
+    <WHILE> v = <IDENT> <UNEQUAL> w = <IDENT> <DO> <BEGIN> body = statement() <END>
+    { return new UrmSnippet(); }
+}
