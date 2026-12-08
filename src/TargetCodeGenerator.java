@@ -64,4 +64,42 @@ public class TargetCodeGenerator {
         labelCount++;
         return "#" + name + labelCount;
     }
+
+    public UrmSnippet whileNotEqual(Token v, Token w, UrmSnippet body) throws UndeclaredVariableException {
+        int rv = symbols.registerOf(v);
+        int rw = symbols.registerOf(w);
+        int a = copyOfV();
+        int b = copyOfW();
+
+        String test = newLabel("test");
+        String compare = newLabel("compare");
+        String aIsZero = newLabel("aIsZero");
+        String loopBody = newLabel("body");
+        String end = newLabel("end");
+
+        return new UrmSnippet()
+                .label(test)
+                .append(copy(a, rv))
+                .append(copy(b, rw))
+                .label(compare)
+                .add("if " + R(a) + " == 0 goto " + aIsZero)
+                .add("if " + R(b) + " == 0 goto " + loopBody)
+                .add(R(a) + "--")
+                .add(R(b) + "--")
+                .add("goto " + compare)
+                .label(aIsZero)
+                .add("if " + R(b) + " == 0 goto " + end)
+                .label(loopBody)
+                .append(body)
+                .add("goto " + test)
+                .label(end);
+    }
+
+    private int copyOfV() {
+        return symbols.firstFreeRegister();
+    }
+
+    private int copyOfW() {
+        return symbols.firstFreeRegister() + 1;
+    }
 }

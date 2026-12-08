@@ -92,5 +92,5 @@ UrmSnippet assignment() throws CompilerException : { Token v; Token w; } {
 
 UrmSnippet loop() throws CompilerException : { Token v; Token w; UrmSnippet body; } {
     <WHILE> v = <IDENT> <UNEQUAL> w = <IDENT> <DO> <BEGIN> body = statement() <END>
-    { return new UrmSnippet(); }
+    { return gen.whileNotEqual(v, w, body); }
 }
