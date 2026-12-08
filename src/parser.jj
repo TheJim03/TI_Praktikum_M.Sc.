@@ -11,12 +11,21 @@ public class while0 {
     private final TargetCodeGenerator gen = new TargetCodeGenerator(symbols);
 
         static void main(String[] args) {
+
+            String inputFile = args[0];
+            String fileName = java.nio.file.Path.of(inputFile).getFileName().toString();
+            String outputFile = "results/" + fileName.replace(".while", ".urm");
+
             try {
-                while0 parser = new while0(new java.io.FileReader(args[0]));
+                while0 parser = new while0(new java.io.FileReader(inputFile));
                 UrmSnippet code = parser.program();
-                System.out.println("Syntax is okay");
-                System.out.println("Symboltabelle: " + parser.symbols);
-                System.out.println(code);
+                String urm = LabelResolver.resolve(code);
+                java.nio.file.Files.writeString(java.nio.file.Path.of(outputFile), urm);
+
+                System.out.println("OK -> " + outputFile);
+                System.out.println("Register: " + parser.symbols);
+
+                System.out.println("Mit Marks: " + code);
             } catch (Throwable e) {
                 System.out.println("Syntax check failed: " + e.getMessage());
             }
@@ -83,14 +92,14 @@ UrmSnippet statement() throws CompilerException : {UrmSnippet first; UrmSnippet 
 }
 
 UrmSnippet assignment() throws CompilerException : { Token v; Token w; } {
-    v = <IDENT> <ASSIGN>
+    v=<IDENT> <ASSIGN>
     (
         <ZERO>                      { return gen.setZero(v); }
-    |   w = <IDENT> <PLUS> <ONE>    { return gen.increment(v, w); }
+    |   w=<IDENT> <PLUS> <ONE>    { return gen.increment(v, w); }
     )
 }
 
 UrmSnippet loop() throws CompilerException : { Token v; Token w; UrmSnippet body; } {
-    <WHILE> v = <IDENT> <UNEQUAL> w = <IDENT> <DO> <BEGIN> body = statement() <END>
+    <WHILE> v=<IDENT> <UNEQUAL> w=<IDENT> <DO> <BEGIN> body=statement() <END>
     { return gen.whileNotEqual(v, w, body); }
 }
